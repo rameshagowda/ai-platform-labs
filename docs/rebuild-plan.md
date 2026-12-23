@@ -22,6 +22,8 @@ Detail lives in the specs; this page is the index. As-built reference: [current-
 - New names get a short random suffix (globally unique names cannot clash with the old stack).
 - Function key for tool-server auth will sit in Terraform state (state is Entra-only, private). Better option (gateway MI → Function auth) is a later item, unverified.
 
+- Both GitHub environments share one OIDC identity with subscription Owner, so BOTH require owner approval. Before feature 006, split a narrower `domain` identity (domain RG only); then domain approval can be dropped.
+
 ## Open questions
 1. Easy Auth secret: keep a client secret (in state, rotate) or try federated managed identity credential (no secret; unverified for Easy Auth here).
 2. Unknown service principals hold subscription **Owner** (8557104b…) and Contributor/AcrPush/AKS roles (from older experiments?). Review and remove if not yours. I won't touch them.
