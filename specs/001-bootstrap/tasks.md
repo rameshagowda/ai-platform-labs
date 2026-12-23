@@ -13,8 +13,8 @@ Format: `[ID] [P?] [Story] Description`. `[P]` = can run in parallel.
 - [x] T005 [P] [US1] Tests `modules/state-storage/tests/state_storage.tftest.hcl` (security baseline, validation)
 - [x] T006 [US1] Module `modules/state-storage`
 - [x] T007 [US1] Root `platform/bootstrap` (RG, suffix, module call, tags)
-- [ ] T008 [US1] Owner: `terraform plan` on Mac, review (expect 11 to add)
-- [ ] T009 [US1] Owner: `terraform apply`; verify shared-key access is refused
+- [x] T008 [US1] Owner: `terraform plan` on Mac, review (11 to add, 2026-12-23)
+- [x] T009 [US1] Owner: `terraform apply` (done 2026-12-23); verify shared-key access is refused
 
 ## Phase 3: User Story 2 - GitHub OIDC (P2)
 - [x] T010 [P] [US2] Tests `modules/github-oidc/tests/github_oidc.tftest.hcl`
