@@ -39,3 +39,4 @@ scripts/check.sh            .tflint.hcl  trivy.yaml  .trivyignore
 | Owner role for GitHub identity | later stacks create role assignments | RBAC Admin + Contributor needs two grants and conditions; revisit in an "enterprise upgrade" item |
 | Public network on state account | GitHub-hosted runners have no stable IPs | private endpoint needs self-hosted runner + VNet cost |
 | Local state for bootstrap | it creates the backend | chicken-and-egg |
+| Local apply, not GitHub Actions (one time) | Actions signs in with the OIDC identity bootstrap creates | a bootstrap secret would break principle II |
