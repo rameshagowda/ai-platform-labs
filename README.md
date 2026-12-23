@@ -6,6 +6,10 @@ Fictional company (Waterdown Mutual), synthetic data only. No real keys or secre
 - `platform/` shared AI platform: bootstrap (state + GitHub OIDC), foundation, foundry, ai-gateway
 - `domain/waterdown/` the insurance use case: tools (MCP/REST), agents, apps
 - `.github/workflows/` platform-up, platform-down, domain-deploy
+- `modules/` reusable Terraform modules (tested with `terraform test`)
 - `docs/rebuild-plan.md` the step list; each step is one PR
+- `docs/engineering-standards.md` how code is built, checked and released
+
+Run all quality gates locally: `scripts/check.sh` (fmt, validate, unit tests, tflint, Trivy)
 
 All Azure resources are tagged `project=ailab1`.

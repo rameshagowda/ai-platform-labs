@@ -1,7 +1,16 @@
-# None of these are secrets: they go into GitHub as repository VARIABLES (not secrets).
-output "AZURE_CLIENT_ID" { value = azuread_application.github.client_id }
-output "AZURE_TENANT_ID" { value = data.azurerm_client_config.me.tenant_id }
-output "AZURE_SUBSCRIPTION_ID" { value = var.subscription_id }
-output "TFSTATE_RESOURCE_GROUP" { value = azurerm_resource_group.bootstrap.name }
-output "TFSTATE_STORAGE_ACCOUNT" { value = azurerm_storage_account.tfstate.name }
-output "TFSTATE_CONTAINER" { value = azurerm_storage_container.tfstate.name }
+# None of these are secrets. They become GitHub repository VARIABLES (not secrets).
+output "github_variables" {
+  description = "Values for GitHub repo variables."
+  value = {
+    AZURE_CLIENT_ID         = module.github_oidc.client_id
+    AZURE_TENANT_ID         = data.azurerm_client_config.current.tenant_id
+    AZURE_SUBSCRIPTION_ID   = var.subscription_id
+    TFSTATE_RESOURCE_GROUP  = azurerm_resource_group.bootstrap.name
+    TFSTATE_STORAGE_ACCOUNT = module.state.name
+    TFSTATE_CONTAINER       = module.state.container_name
+  }
+}
+output "oidc_subjects" {
+  description = "GitHub OIDC subjects Entra trusts."
+  value       = module.github_oidc.subjects
+}

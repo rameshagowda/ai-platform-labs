@@ -13,3 +13,7 @@ __pycache__/
 local.settings.json
 .azure/
 inventory-*/
+*.tfplan
+# Lock files: commit only for root stacks, generated for Mac + CI:
+#   terraform providers lock -platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64
+modules/**/.terraform.lock.hcl

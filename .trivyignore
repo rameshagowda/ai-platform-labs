@@ -1,0 +1,4 @@
+# Format: <check id>  # reason (date, who)
+AZU-0012  # state account public network: GitHub-hosted runners have no stable IPs; access is Entra-only (no keys). Revisit with private runner. 2026-12-23
+AZU-0057  # classic Storage Analytics logging: superseded by diagnostic settings, added once the management layer exists. 2026-12-23
+AZU-0060  # customer-managed keys: needs Key Vault + HSM cost; Microsoft-managed keys + infrastructure encryption for the lab. 2026-12-23

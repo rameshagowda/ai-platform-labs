@@ -1,21 +1,38 @@
-variable "subscription_id" { type = string }
+variable "subscription_id" {
+  description = "Target subscription id."
+  type        = string
+  validation {
+    condition     = can(regex("^[0-9a-f-]{36}$", var.subscription_id))
+    error_message = "subscription_id must be a GUID."
+  }
+}
 variable "location" {
-  type    = string
-  default = "canadaeast"
+  description = "Azure region for bootstrap resources."
+  type        = string
+  default     = "canadaeast"
 }
 variable "resource_group_name" {
-  type    = string
-  default = "rg-ai-labs-bootstrap"
+  description = "Bootstrap resource group (never torn down)."
+  type        = string
+  default     = "rg-ai-labs-bootstrap"
 }
 variable "github_repo" {
-  type    = string
-  default = "rameshagowda/ai-platform-labs"
+  description = "owner/repo whose workflows may deploy."
+  type        = string
+  default     = "rameshagowda/ai-platform-labs"
 }
 variable "github_environments" {
-  type    = list(string)
-  default = ["platform", "domain"] # protect "platform" with a required reviewer in GitHub
+  description = "GitHub environments trusted for OIDC. Protect 'platform' with a required reviewer."
+  type        = set(string)
+  default     = ["platform", "domain"]
 }
 variable "grant_github_owner" {
-  type    = bool
-  default = true
+  description = "Give the GitHub identity Owner on the subscription (needed to create role assignments). Lab trade-off."
+  type        = bool
+  default     = true
+}
+variable "tags" {
+  description = "Extra tags."
+  type        = map(string)
+  default     = {}
 }

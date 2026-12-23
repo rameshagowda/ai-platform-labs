@@ -24,8 +24,8 @@ Old `rg-ai-labs` stays untouched until the new stack passes the same tests; then
 
 | # | PR | You do | Check |
 |---|---|---|---|
-| 0 | — | Upgrade Terraform (you have 1.3.8, need ≥ 1.9): `brew install hashicorp/tap/terraform`. Create private repo `ai-platform-labs` (or tell me to). | `terraform version` |
-| 1 | Repo skeleton + `platform/bootstrap` (state storage, Entra-only; GitHub OIDC app, no secrets) | `terraform apply` locally once; copy outputs to GitHub repo **variables** | state container exists; OIDC app in Entra |
+| 0 | — | Tools: `brew install hashicorp/tap/terraform tflint trivy pre-commit`. Repo created (public). Install Claude GitHub App on it. | `terraform version` ≥ 1.9 |
+| 1 | Repo skeleton, standards, CI gates, modules `state-storage` + `github-oidc`, `platform/bootstrap` | `terraform apply` locally once; copy outputs to GitHub repo **variables** | state container exists; OIDC app in Entra |
 | 2 | `platform/foundation`: new RG `rg-ailab-platform`, Log Analytics, App Insights (OTLP on) | `plan`, read it, `apply` | resources tagged project=ailab1 |
 | 3 | `platform/foundry`: account (new name), project, 3 model deployments | `plan`/`apply`; quota check first (same models in 2 accounts) | portal shows deployments |
 | 4 | `platform/ai-gateway`: gateway, provider, models, 5 aliases, telemetry + roles, policy script | `plan`/`apply`, run curl test vs alias `fast` | 200 via Entra token, 403 without role |
