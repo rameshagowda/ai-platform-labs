@@ -29,3 +29,6 @@ Format: `[ID] [P?] [Story] Description`. `[P]` = can run in parallel.
 - [x] T015 `scripts/check.sh` green in container (2026-12-23)
 - [ ] T016 Owner runs `scripts/check.sh` on Mac
 - [ ] T017 Generate lock file for Mac + CI: `terraform providers lock -platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64`, commit `platform/bootstrap/.terraform.lock.hcl`
+
+## Later (not this feature)
+- Revisit with the owner how repo skills work when the first one is written (new-terraform-module, after features 002-003).
