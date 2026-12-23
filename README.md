@@ -9,7 +9,7 @@ Fictional company (Waterdown Mutual), synthetic data only. No real keys or secre
 - `modules/` reusable Terraform modules (tested with `terraform test`)
 - `.specify/memory/constitution.md` principles (GitHub Spec Kit)
 - `specs/NNN-name/` one feature per rebuild step: spec, plan, tasks
-- `docs/rebuild-plan.md` the step list; each step is one spec and one PR
+- `docs/rebuild-plan.md` roadmap index (one line per step, links to specs); `docs/current-state.md` as-built reference
 - `docs/engineering-standards.md` how code is built, checked and released
 - `CLAUDE.md` / `AGENTS.md` rules coding agents follow in this repo
 
