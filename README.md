@@ -7,7 +7,9 @@ Fictional company (Waterdown Mutual), synthetic data only. No real keys or secre
 - `domain/waterdown/` the insurance use case: tools (MCP/REST), agents, apps
 - `.github/workflows/` platform-up, platform-down, domain-deploy
 - `modules/` reusable Terraform modules (tested with `terraform test`)
-- `docs/rebuild-plan.md` the step list; each step is one PR
+- `.specify/memory/constitution.md` principles (GitHub Spec Kit)
+- `specs/NNN-name/` one feature per rebuild step: spec, plan, tasks
+- `docs/rebuild-plan.md` the step list; each step is one spec and one PR
 - `docs/engineering-standards.md` how code is built, checked and released
 - `CLAUDE.md` / `AGENTS.md` rules coding agents follow in this repo
 

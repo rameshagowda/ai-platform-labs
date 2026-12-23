@@ -1,5 +1,6 @@
 # AI Labs rebuild plan: portal build → Terraform (draft for Ramesha's review, 2026-12-23)
 
+Method: GitHub Spec Kit. Step N = feature `specs/00N-<name>/` (spec → plan → tasks → code), one PR each.
 Rule: every step is a small PR you review. Nothing touches Azure until you run it (or approve the workflow).
 Old `rg-ai-labs` stays untouched until the new stack passes the same tests; then you delete it.
 

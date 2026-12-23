@@ -1,6 +1,8 @@
 # Working in ai-platform-labs
 
-Read `docs/engineering-standards.md` before changing code. It is the quality bar; these are the rules that matter most.
+This repo follows GitHub Spec Kit. Principles: `.specify/memory/constitution.md` (wins on conflict).
+Each feature = `specs/NNN-name/` with spec.md (what/why), plan.md (how + constitution check), tasks.md.
+No code without an approved spec and plan for it. Detail: `docs/engineering-standards.md`.
 
 ## Project rules
 - Fictional company (Waterdown Mutual), synthetic data only. Nothing from any employer's systems, data or branding.
