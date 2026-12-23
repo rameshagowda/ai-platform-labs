@@ -9,6 +9,7 @@ Fictional company (Waterdown Mutual), synthetic data only. No real keys or secre
 - `modules/` reusable Terraform modules (tested with `terraform test`)
 - `docs/rebuild-plan.md` the step list; each step is one PR
 - `docs/engineering-standards.md` how code is built, checked and released
+- `CLAUDE.md` / `AGENTS.md` rules coding agents follow in this repo
 
 Run all quality gates locally: `scripts/check.sh` (fmt, validate, unit tests, tflint, Trivy)
 
