@@ -1,0 +1,15 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+.terraform.lock.hcl.bak
+# Python / local
+__pycache__/
+.venv/
+.env
+local.settings.json
+.azure/
+inventory-*/

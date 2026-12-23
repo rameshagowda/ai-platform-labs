@@ -1,0 +1,11 @@
+# ai-platform-labs
+
+Infrastructure, GitHub workflows and domain apps for AI Labs (rameshagowda.github.io/ailabs/), as code.
+Fictional company (Waterdown Mutual), synthetic data only. No real keys or secrets in this repo.
+
+- `platform/` shared AI platform: bootstrap (state + GitHub OIDC), foundation, foundry, ai-gateway
+- `domain/waterdown/` the insurance use case: tools (MCP/REST), agents, apps
+- `.github/workflows/` platform-up, platform-down, domain-deploy
+- `docs/rebuild-plan.md` the step list; each step is one PR
+
+All Azure resources are tagged `project=ailab1`.
