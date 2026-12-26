@@ -5,11 +5,11 @@ Detail lives in the specs; this page is the index. As-built reference: [current-
 
 | # | Feature | Spec | Status |
 |---|---|---|---|
-| 1 | Bootstrap: state storage + GitHub OIDC (local, once) | [001-bootstrap](../specs/001-bootstrap/spec.md) | applied 2026-12-23, PR pending |
-| 2 | Foundation: platform RG, Log Analytics, App Insights, Azure Policy | 002-foundation | next |
+| 1 | Bootstrap: state storage + GitHub OIDC (local, once) | [001-bootstrap](../specs/001-bootstrap/spec.md) | done (PR #1 merged 2026-12-26) |
+| 2 | Foundation + platform pipeline: RG, Log Analytics, App Insights, Azure Policy, budget; plan/apply workflow | [002-foundation](../specs/002-foundation/spec.md) | spec + plan in review |
 | 3 | Foundry: account, project, 3 model deployments | 003-foundry | planned |
 | 4 | AI Gateway: gateway, models, 5 aliases, telemetry, baseline policy | 004-ai-gateway | planned |
-| 5 | Workflows: platform-up / platform-down | 005-platform-workflows | planned |
+| 5 | Workflows: platform-up / platform-down (all stacks in order) | 005-platform-workflows | planned |
 | 6 | Domain tools: Function App, data, 5 tool servers | 006-waterdown-tools | planned |
 | 7 | Domain agents: 4 hosted agents, A2A, role grants | 007-waterdown-agents | planned |
 | 8 | Domain app: Ask WatMu + Easy Auth | 008-ask-watmu | planned |
