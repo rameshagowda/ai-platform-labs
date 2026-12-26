@@ -1,0 +1,5 @@
+# Normally supplied by the workflow from GitHub variables. For a local plan:
+subscription_id            = "00000000-0000-0000-0000-000000000000"
+state_resource_group_name  = "rg-ai-labs-bootstrap"
+state_storage_account_name = "sttfailabsxxxxx"
+budget_contact_emails      = ["you@example.com"]

@@ -38,3 +38,5 @@ specs/002-foundation/tasks.md           written after this plan is approved
 | Pipeline in this feature, not step 5 | owner wants no local applies after bootstrap | a local foundation apply would break that rule |
 | Policies at subscription scope | they also report on the old portal stack | RG scope would miss it |
 | Audit, not Deny | avoid breaking managed RGs and the old stack | Deny can come per rule via PR |
+| Separate read-only plan identity (bootstrap change) | PR plans run without approval and without Owner rights | reusing the deploy identity would give every PR Owner, or need an approval per PR |
+| Apply job re-plans, then applies that plan | plan artifacts on a public repo could expose sensitive values | artifact hand-off between jobs |
