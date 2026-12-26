@@ -12,7 +12,7 @@ on:
       stack:
         description: Platform stack to apply
         type: choice
-        options: [foundation]
+        options: [foundation, foundry]
         required: true
 
 permissions:
@@ -31,6 +31,7 @@ env:
   TF_VAR_subscription_id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
   TF_VAR_state_resource_group_name: ${{ vars.TFSTATE_RESOURCE_GROUP }}
   TF_VAR_state_storage_account_name: ${{ vars.TFSTATE_STORAGE_ACCOUNT }}
+  TF_VAR_owner_principal_id: ${{ vars.OWNER_PRINCIPAL_ID }}
   # Personal data: a secret (masked in public logs), never a variable.
   TF_VAR_budget_contact_emails: '["${{ secrets.BUDGET_EMAIL }}"]'
 
@@ -44,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.stack) || '["foundation"]') }}
+        stack: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.stack) || '["foundation","foundry"]') }}
     env:
       ARM_CLIENT_ID: ${{ vars.AZURE_PLAN_CLIENT_ID }}
     outputs:
@@ -60,11 +61,18 @@ jobs:
           terraform_version: 1.17.3
           terraform_wrapper: false
       - name: init
-        run: >
-          terraform init -input=false
-          -backend-config=resource_group_name=${{ vars.TFSTATE_RESOURCE_GROUP }}
-          -backend-config=storage_account_name=${{ vars.TFSTATE_STORAGE_ACCOUNT }}
-          -backend-config=container_name=${{ vars.TFSTATE_CONTAINER }}
+        run: |
+          # A stack that was never applied has no state blob, and the Reader identity can't create one.
+          # Then plan against an empty local state: the result is the same "everything to add" plan.
+          if ! terraform init -input=false -no-color \
+              -backend-config=resource_group_name=${{ vars.TFSTATE_RESOURCE_GROUP }} \
+              -backend-config=storage_account_name=${{ vars.TFSTATE_STORAGE_ACCOUNT }} \
+              -backend-config=container_name=${{ vars.TFSTATE_CONTAINER }} 2>&1 | tee init.txt; then
+            grep -q "The specified blob does not exist" init.txt || exit 1
+            echo "::notice::${{ matrix.stack }}: no state yet (first apply), planning against empty state"
+            printf 'terraform {\n  backend "local" {}\n}\n' > zz_new_stack_override.tf
+            terraform init -input=false -no-color -reconfigure
+          fi
       - name: plan (read-only identity)
         id: plan
         run: |
