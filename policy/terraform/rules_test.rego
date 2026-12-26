@@ -106,3 +106,34 @@ test_expired_exception_ignored if {
 	has("AIL-003") with input as plan([rc("azurerm_resource_group", "g", {"location": "eastus", "tags": tags_ok})])
 		with data.exceptions as [{"rule": "AIL-003", "address": "g", "reason": "test", "expires": "2020-01-01"}]
 }
+
+# AIL-001 gateway children take no tags
+test_gateway_alias_untagged_allowed if {
+	not has("AIL-001") with input as plan([rc("azapi_resource", "azapi_resource.a", {"type": "Microsoft.ApiManagement/aigateways/workspaces/aliases@2026-11-01", "tags": null})])
+}
+
+# AIL-007 gateway local auth
+gw(props) := rc("azapi_resource", "azapi_resource.gw", {"type": "Microsoft.ApiManagement/aigateways@2026-11-01", "tags": tags_ok, "body": {"properties": props}})
+
+test_gateway_keys_denied if {
+	has("AIL-007") with input as plan([gw({"disableLocalAuth": false})])
+}
+
+test_gateway_keys_unset_denied if {
+	has("AIL-007") with input as plan([gw({})])
+}
+
+test_gateway_entra_only_allowed if {
+	not has("AIL-007") with input as plan([gw({"disableLocalAuth": true})])
+}
+
+# AIL-008 payload capture
+exporter(props) := rc("azapi_resource", "azapi_resource.x", {"type": "Microsoft.ApiManagement/aigateways/workspaces/telemetryExporters@2026-11-01", "tags": null, "body": {"properties": props}})
+
+test_payload_capture_denied if {
+	has("AIL-008") with input as plan([exporter({"payloadCapture": true})])
+}
+
+test_payload_capture_off_allowed if {
+	not has("AIL-008") with input as plan([exporter({"payloadCapture": false})])
+}

@@ -13,7 +13,7 @@ on:
       stack:
         description: Platform stack to apply
         type: choice
-        options: [foundation, foundry]
+        options: [foundation, foundry, ai-gateway]
         required: true
 
 permissions:
@@ -71,7 +71,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.stack) || '["foundation","foundry"]') }}
+        stack: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.stack) || '["foundation","foundry","ai-gateway"]') }}
     env:
       ARM_CLIENT_ID: ${{ vars.AZURE_PLAN_CLIENT_ID }}
     outputs:
