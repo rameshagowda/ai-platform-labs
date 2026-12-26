@@ -50,3 +50,15 @@ run "rejects_bad_subscription_id" {
   }
   expect_failures = [var.subscription_id]
 }
+
+run "plan_identity_is_read_only" {
+  command = plan
+  assert {
+    condition     = azurerm_role_assignment.plan_reader.role_definition_name == "Reader"
+    error_message = "the PR plan identity must only be Reader"
+  }
+  assert {
+    condition     = alltrue([for s in module.github_plan.subjects : s == "repo:rameshagowda/ai-platform-labs:environment:plan"])
+    error_message = "the plan identity must trust only the plan environment"
+  }
+}

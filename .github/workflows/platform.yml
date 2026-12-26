@@ -1,0 +1,90 @@
+# Platform stacks: plan on every PR (read-only identity, no approval);
+# apply only by manual run on main, in environment "platform" (owner approval), with the Owner-level identity.
+name: platform
+on:
+  pull_request:
+    paths: ["platform/**", "modules/**", ".github/workflows/platform.yml"]
+  workflow_dispatch:
+    inputs:
+      stack:
+        description: Platform stack to apply
+        type: choice
+        options: [foundation]
+        required: true
+
+permissions:
+  contents: read
+  id-token: write # OIDC token for Azure; never granted to fork PRs
+
+concurrency:
+  group: platform-${{ inputs.stack || 'pr' }}-${{ github.ref }}
+  cancel-in-progress: false # never cancel a running apply
+
+env:
+  TF_IN_AUTOMATION: "true"
+  ARM_USE_OIDC: "true"
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_subscription_id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_state_resource_group_name: ${{ vars.TFSTATE_RESOURCE_GROUP }}
+  TF_VAR_state_storage_account_name: ${{ vars.TFSTATE_STORAGE_ACCOUNT }}
+  TF_VAR_budget_contact_emails: '["${{ vars.BUDGET_EMAIL }}"]'
+
+jobs:
+  plan:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [foundation]
+    env:
+      ARM_CLIENT_ID: ${{ vars.AZURE_PLAN_CLIENT_ID }}
+    defaults:
+      run:
+        working-directory: platform/${{ matrix.stack }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: init
+        run: >
+          terraform init -input=false
+          -backend-config=resource_group_name=${{ vars.TFSTATE_RESOURCE_GROUP }}
+          -backend-config=storage_account_name=${{ vars.TFSTATE_STORAGE_ACCOUNT }}
+          -backend-config=container_name=${{ vars.TFSTATE_CONTAINER }}
+      - name: plan (read-only identity)
+        run: |
+          terraform plan -input=false -lock-timeout=5m -no-color -out=tfplan | tee plan.txt
+          { echo "### ${{ matrix.stack }} plan"; echo '```'; tail -n 60 plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  apply:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: platform # owner approval before this job starts
+    env:
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+    defaults:
+      run:
+        working-directory: platform/${{ inputs.stack }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: init
+        run: >
+          terraform init -input=false
+          -backend-config=resource_group_name=${{ vars.TFSTATE_RESOURCE_GROUP }}
+          -backend-config=storage_account_name=${{ vars.TFSTATE_STORAGE_ACCOUNT }}
+          -backend-config=container_name=${{ vars.TFSTATE_CONTAINER }}
+      - name: plan
+        run: terraform plan -input=false -lock-timeout=5m -no-color -out=tfplan | tee plan.txt
+      - name: apply exactly that plan
+        run: |
+          terraform apply -input=false -lock-timeout=5m -no-color tfplan
+          { echo "### ${{ inputs.stack }} applied"; echo '```'; grep -E "^Plan:|Apply complete" plan.txt || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
