@@ -126,7 +126,11 @@ jobs:
 
   apply:
     needs: plan
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    # always() is needed: plan depends on `changes`, which is skipped on dispatch, and a skipped
+    # job upstream would otherwise skip apply too. The plan job itself must have succeeded.
+    if: >
+      always() && needs.plan.result == 'success' &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: platform # owner approval: review the plan job's summary above, then approve
     env:
