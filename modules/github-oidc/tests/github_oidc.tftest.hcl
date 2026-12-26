@@ -26,3 +26,22 @@ run "rejects_empty_environments" {
   }
   expect_failures = [var.github_environments]
 }
+
+run "immutable_subject_with_ids" {
+  command = plan
+  variables {
+    github_ids = { owner_id = 28734007, repo_id = 1508635732 }
+  }
+  assert {
+    condition     = azuread_application_federated_identity_credential.environment["platform"].subject == "repo:rameshagowda@28734007/ai-platform-labs@1508635732:environment:platform"
+    error_message = "with ids, subject must use GitHub's immutable owner@id/repo@id format"
+  }
+}
+
+run "rejects_zero_ids" {
+  command = plan
+  variables {
+    github_ids = { owner_id = 0, repo_id = 1 }
+  }
+  expect_failures = [var.github_ids]
+}

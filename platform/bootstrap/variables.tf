@@ -21,6 +21,14 @@ variable "github_repo" {
   type        = string
   default     = "rameshagowda/ai-platform-labs"
 }
+variable "github_ids" {
+  description = "Immutable GitHub ids (public, from the GitHub API) used in the OIDC subject; repos created after 2026-07-15 get this subject format by default."
+  type = object({
+    owner_id = number
+    repo_id  = number
+  })
+  default = { owner_id = 28734007, repo_id = 1508635732 }
+}
 variable "github_environments" {
   description = "GitHub environments trusted for OIDC. Protect 'platform' with a required reviewer."
   type        = set(string)

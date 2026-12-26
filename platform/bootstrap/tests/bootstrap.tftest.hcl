@@ -26,7 +26,7 @@ run "oidc_trusts_only_environments" {
   command = plan
   assert {
     condition = alltrue([
-      for s in module.github_oidc.subjects : startswith(s, "repo:rameshagowda/ai-platform-labs:environment:")
+      for s in module.github_oidc.subjects : startswith(s, "repo:rameshagowda@28734007/ai-platform-labs@1508635732:environment:")
     ])
     error_message = "OIDC subjects must be environment-scoped to this repo only"
   }
@@ -58,7 +58,7 @@ run "plan_identity_is_read_only" {
     error_message = "the PR plan identity must only be Reader"
   }
   assert {
-    condition     = alltrue([for s in module.github_plan.subjects : s == "repo:rameshagowda/ai-platform-labs:environment:plan"])
+    condition     = alltrue([for s in module.github_plan.subjects : s == "repo:rameshagowda@28734007/ai-platform-labs@1508635732:environment:plan"])
     error_message = "the plan identity must trust only the plan environment"
   }
   assert {

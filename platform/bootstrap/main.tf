@@ -22,16 +22,18 @@ module "github_oidc" {
   source              = "../../modules/github-oidc"
   display_name        = "ailabs-github-oidc"
   github_repo         = var.github_repo
+  github_ids          = var.github_ids
   github_environments = var.github_environments
   owner_object_ids    = [data.azurerm_client_config.current.object_id]
 }
 
 # Read-only identity for `terraform plan` on pull requests (environment "plan", no approval).
-# Reader on the subscription + blob access to state (plan takes a state lock). It cannot change Azure.
+# Reader on the subscription + Blob Data Reader on state (PR plans run with -lock=false). It cannot change Azure.
 module "github_plan" {
   source              = "../../modules/github-oidc"
   display_name        = "ailabs-github-plan"
   github_repo         = var.github_repo
+  github_ids          = var.github_ids
   github_environments = ["plan"]
   owner_object_ids    = [data.azurerm_client_config.current.object_id]
 }
