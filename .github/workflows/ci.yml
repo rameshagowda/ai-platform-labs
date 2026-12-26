@@ -25,4 +25,7 @@ jobs:
         with:
           version: v0.77.0
       - name: fmt, validate, test, lint, scan
+        env:
+          # tflint --init downloads the azurerm ruleset from GitHub; unauthenticated calls hit the shared runner IP rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
         run: scripts/check.sh
