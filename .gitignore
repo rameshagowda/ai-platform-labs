@@ -18,3 +18,4 @@ inventory-*/
 #   terraform providers lock -platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64
 # Lock files stay out until generated on the Mac for darwin + linux (command above)
 **/.terraform.lock.hcl
+zz_new_stack_override.tf
