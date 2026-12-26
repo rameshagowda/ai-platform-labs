@@ -7,7 +7,13 @@ import rego.v1
 required_tags := {"project", "layer", "managed_by"}
 
 # azapi child types that take no tags.
-untaggable_azapi := {"Microsoft.CognitiveServices/accounts/projects/connections"}
+untaggable_azapi := {
+	"Microsoft.CognitiveServices/accounts/projects/connections",
+	"Microsoft.ApiManagement/aigateways/workspaces/modelProviders",
+	"Microsoft.ApiManagement/aigateways/workspaces/modelProviders/models",
+	"Microsoft.ApiManagement/aigateways/workspaces/aliases",
+	"Microsoft.ApiManagement/aigateways/workspaces/telemetryExporters",
+}
 
 taggable(rc) if {
 	rc.type != "azapi_resource"

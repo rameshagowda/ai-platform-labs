@@ -58,3 +58,17 @@ docs/rebuild-plan.md, docs/current-state.md   step 4 status; new alias resource 
    once this one passes its smoke test. Lab 1 callers (agents, chat app) stop working until 007/008 point them here.
 2. **Nightly teardown**: whether platform-down (005) should remove this stack when idle is decided in 005, after the
    pricing page confirms the free-tier rule.
+
+## Design
+```mermaid
+flowchart LR
+  caller["Caller<br/>(you, agents 007, app 008)<br/>Entra token"] -->|"model: fast / careful / summarize / llm-router / auto"| alias
+  subgraph gw["platform/ai-gateway (own state)"]
+    alias["Aliases<br/>Models User per alias"] --> model["Gateway models x3"]
+    model --> prov["Foundry provider<br/>gateway MI, no key"]
+    ws["default workspace<br/>100 req / 120 s per identity"]
+    exp["Telemetry exporter<br/>no payloads"]
+  end
+  prov -->|"Foundry User"| foundry["platform/foundry<br/>3 deployments"]
+  exp -->|"Metrics Publisher on DCR"| appi["platform/foundation<br/>App Insights (OTLP)"]
+```

@@ -1,7 +1,7 @@
 # Rebuild roadmap
 
 Method: GitHub Spec Kit. Each step is one feature `specs/NNN-name/` (spec, plan, tasks) and one PR.
-Detail lives in the specs; this page is the index. As-built reference: [current-state.md](current-state.md).
+Detail lives in the specs; this page is the index. As-built reference: [current-state.md](current-state.md). Overall picture: [architecture.md](architecture.md).
 
 | # | Feature | Spec | Status |
 |---|---|---|---|
@@ -9,7 +9,7 @@ Detail lives in the specs; this page is the index. As-built reference: [current-
 | 2 | Foundation + platform pipeline: RG, Log Analytics, App Insights, Azure Policy, budget; plan/apply workflow | [002-foundation](../specs/002-foundation/spec.md) | merged; first Actions apply 2026-12-26 |
 | 3 | Foundry: account, project, 3 model deployments | [003-foundry](../specs/003-foundry/spec.md) | done (applied from Actions 2026-12-26) |
 | 3a | Compliance rules on every plan + smoke tests after every apply | [003a-compliance-tests](../specs/003a-compliance-tests/spec.md) | done (PRs 13-14, ruleset on main) |
-| 4 | AI Gateway: gateway, models, 5 aliases, telemetry, baseline policy | [004-ai-gateway](../specs/004-ai-gateway/spec.md) | spec + plan in review |
+| 4 | AI Gateway: gateway, models, 5 aliases, telemetry, baseline policy | [004-ai-gateway](../specs/004-ai-gateway/spec.md) | code in review |
 | 5 | Workflows: platform-up / platform-down (all stacks in order) | 005-platform-workflows | planned |
 | 6 | Domain tools: Function App, data, 5 tool servers | 006-waterdown-tools | planned |
 | 7 | Domain agents: 4 hosted agents, A2A, role grants | 007-waterdown-agents | planned |
