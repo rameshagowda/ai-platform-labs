@@ -49,3 +49,23 @@ run "rejects_bad_name" {
   }
   expect_failures = [var.name]
 }
+
+run "reader_gets_read_only_role" {
+  command = plan
+  variables {
+    data_reader_principal_ids = { plan = "00000000-0000-0000-0000-000000000003" }
+  }
+  assert {
+    condition     = azurerm_role_assignment.data_reader["plan"].role_definition_name == "Storage Blob Data Reader"
+    error_message = "readers must get Storage Blob Data Reader only"
+  }
+}
+
+run "rejects_reader_and_contributor_overlap" {
+  command = plan
+  variables {
+    data_contributor_principal_ids = { plan = "00000000-0000-0000-0000-000000000003" }
+    data_reader_principal_ids      = { plan = "00000000-0000-0000-0000-000000000003" }
+  }
+  expect_failures = [var.data_reader_principal_ids]
+}

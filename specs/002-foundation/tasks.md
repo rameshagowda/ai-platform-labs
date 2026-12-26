@@ -9,7 +9,7 @@ Format: `[ID] [P?] [Story] Description`. `[P]` = can run in parallel.
 - [x] T003 azurerm 5.16 schema: Log Analytics uses `internet_*_access_type`; budget `notification` blocks
 
 ## Phase 2: Pipeline (US1)
-- [x] T004 [US1] Bootstrap: read-only identity `ailabs-github-plan` (Reader + state blob access), environment `plan`; test `plan_identity_is_read_only`
+- [x] T004 [US1] Bootstrap: read-only identity `ailabs-github-plan` (Reader + state Blob Data **Reader**; PR plans use `-lock=false`; fork PRs skipped), environment `plan`; test `plan_identity_is_read_only`
 - [x] T005 [US1] `.github/workflows/platform.yml`: plan on PR with the plan identity; apply on manual run from main in `platform` (approval) with the deploy identity
 - [ ] T006 [US1] Owner: re-apply bootstrap locally (expect **5 to add**), set variable `AZURE_PLAN_CLIENT_ID`
 - [ ] T007 [US1] Owner: create GitHub environment `plan` (no rules); set variable `BUDGET_EMAIL`

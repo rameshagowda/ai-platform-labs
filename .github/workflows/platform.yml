@@ -1,4 +1,4 @@
-# Platform stacks: plan on every PR (read-only identity, no approval);
+# Platform stacks: plan on every same-repo PR (Reader identity, state read-only, -lock=false, no approval);
 # apply only by manual run on main, in environment "platform" (owner approval), with the Owner-level identity.
 name: platform
 on:
@@ -58,7 +58,7 @@ jobs:
           -backend-config=container_name=${{ vars.TFSTATE_CONTAINER }}
       - name: plan (read-only identity)
         run: |
-          terraform plan -input=false -lock-timeout=5m -no-color -out=tfplan | tee plan.txt
+          terraform plan -input=false -lock=false -no-color -out=tfplan | tee plan.txt
           { echo "### ${{ matrix.stack }} plan"; echo '```'; tail -n 60 plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   apply:

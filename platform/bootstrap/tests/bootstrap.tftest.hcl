@@ -61,4 +61,8 @@ run "plan_identity_is_read_only" {
     condition     = alltrue([for s in module.github_plan.subjects : s == "repo:rameshagowda/ai-platform-labs:environment:plan"])
     error_message = "the plan identity must trust only the plan environment"
   }
+  assert {
+    condition     = module.state.data_roles["plan"] == "Storage Blob Data Reader"
+    error_message = "the plan identity must only read Terraform state"
+  }
 }
