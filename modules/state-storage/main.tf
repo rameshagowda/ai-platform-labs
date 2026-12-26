@@ -48,3 +48,11 @@ resource "azurerm_role_assignment" "data_contributor" {
   principal_id         = each.value
   description          = "Terraform state access: ${each.key}"
 }
+
+resource "azurerm_role_assignment" "data_reader" {
+  for_each             = var.data_reader_principal_ids
+  scope                = azurerm_storage_account.this.id
+  role_definition_name = "Storage Blob Data Reader"
+  principal_id         = each.value
+  description          = "Terraform state read-only access: ${each.key}"
+}

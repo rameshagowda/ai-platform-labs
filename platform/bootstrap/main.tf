@@ -52,7 +52,10 @@ module "state" {
   data_contributor_principal_ids = {
     operator = data.azurerm_client_config.current.object_id
     github   = module.github_oidc.service_principal_object_id
-    plan     = module.github_plan.service_principal_object_id
+  }
+  # PR plans read state only and run with -lock=false, so no write access.
+  data_reader_principal_ids = {
+    plan = module.github_plan.service_principal_object_id
   }
 }
 

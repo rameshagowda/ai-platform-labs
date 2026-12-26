@@ -33,6 +33,15 @@ variable "data_contributor_principal_ids" {
   type        = map(string)
   default     = {}
 }
+variable "data_reader_principal_ids" {
+  description = "Map of label => principal object id that get Storage Blob Data Reader on the account (read state, no writes or locks)."
+  type        = map(string)
+  default     = {}
+  validation {
+    condition     = length(setintersection(keys(var.data_reader_principal_ids), keys(var.data_contributor_principal_ids))) == 0
+    error_message = "A label cannot be both a data reader and a data contributor."
+  }
+}
 variable "tags" {
   description = "Tags applied to every resource. Must include project."
   type        = map(string)
