@@ -12,7 +12,7 @@ Format: `[ID] [P?] [Story] Description`. `[P]` = can run in parallel.
 - [x] T004 [US1] Bootstrap: read-only identity `ailabs-github-plan` (Reader + state Blob Data **Reader**; PR plans use `-lock=false`; fork PRs skipped), environment `plan`; test `plan_identity_is_read_only`
 - [x] T005 [US1] `.github/workflows/platform.yml`: plan on PR with the plan identity; apply on manual run from main in `platform` (approval) with the deploy identity
 - [ ] T006 [US1] Owner: re-apply bootstrap locally (expect **5 to add**), set variable `AZURE_PLAN_CLIENT_ID`
-- [ ] T007 [US1] Owner: create GitHub environment `plan` (no rules); set variable `BUDGET_EMAIL`
+- [ ] T007 [US1] Owner: create GitHub environment `plan` (no rules); set **secret** `BUDGET_EMAIL` (public repo: variables print unmasked in logs)
 
 ## Phase 3: Foundation (US2-US4)
 - [x] T008 [P] [US2] `modules/monitoring` + tests (OTLP on, workspace-based, retention/cap, Entra-only switch)
