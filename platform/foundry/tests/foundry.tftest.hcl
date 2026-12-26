@@ -46,3 +46,11 @@ run "rejects_bad_owner_id" {
   }
   expect_failures = [var.owner_principal_id]
 }
+
+run "rejects_bad_smoke_id" {
+  command = plan
+  variables {
+    smoke_principal_id = "deploy"
+  }
+  expect_failures = [var.smoke_principal_id]
+}

@@ -27,6 +27,15 @@ variable "owner_principal_id" {
     error_message = "owner_principal_id must be an object id (GUID)."
   }
 }
+variable "smoke_principal_id" {
+  description = "Object id of the deploy identity, so post-apply smoke tests can call the models (Foundry User on the project). Empty = no grant, model smoke tests skipped. From the DEPLOY_PRINCIPAL_ID GitHub variable."
+  type        = string
+  default     = ""
+  validation {
+    condition     = var.smoke_principal_id == "" || can(regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", var.smoke_principal_id))
+    error_message = "smoke_principal_id must be empty or an object id (GUID)."
+  }
+}
 variable "deployments" {
   description = "Model deployments (inventory 2026-12-23). Versions pinned; change by PR."
   type = map(object({

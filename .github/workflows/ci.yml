@@ -1,4 +1,4 @@
-# Quality gates on every PR. No Azure credentials: fmt, validate, unit tests (mocked), lint, security scan.
+# Quality gates on every PR. No Azure credentials: fmt, validate, unit tests (mocked), policy rule tests, lint, security scan.
 name: ci
 on:
   pull_request:
@@ -24,6 +24,14 @@ jobs:
       - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
         with:
           version: v0.77.0
+      - name: install conftest (pinned, checksum verified)
+        env:
+          CONFTEST_VERSION: "0.71.1"
+          CONFTEST_SHA256: "c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985"
+        run: |
+          curl -sSLo /tmp/conftest.tgz "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz"
+          echo "${CONFTEST_SHA256}  /tmp/conftest.tgz" | sha256sum -c -
+          sudo tar -xzf /tmp/conftest.tgz -C /usr/local/bin conftest
       - name: fmt, validate, test, lint, scan
         env:
           # tflint --init downloads the azurerm ruleset from GitHub; unauthenticated calls hit the shared runner IP rate limit.

@@ -1,0 +1,7 @@
+# Exceptions to policy/terraform rules: one entry per rule + resource address, with a reason and an expiry date.
+# Same discipline as .trivyignore: nothing is silenced without a reason and a date. Expired entries stop applying.
+# - rule: AIL-001
+#   address: module.x.azurerm_thing.this
+#   reason: why this is acceptable
+#   expires: "2027-03-31"
+exceptions: []
