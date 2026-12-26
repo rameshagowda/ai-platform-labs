@@ -1,5 +1,8 @@
-# Platform stacks: plan on every same-repo PR (Reader identity, state read-only, -lock=false, no approval);
-# apply only by manual run on main, in environment "platform" (owner approval), with the Owner-level identity.
+# Platform stacks.
+# - Pull request (same repo only): plan with the Reader identity, state read-only (-lock=false), no approval.
+# - Manual run on main: job "plan" shows the plan in the run summary first; job "apply" then waits for the
+#   owner's approval (environment "platform"), re-plans with the deploy identity and applies only if the
+#   change summary matches the reviewed plan. No plan file is uploaded (it can hold sensitive values; public repo).
 name: platform
 on:
   pull_request:
@@ -33,17 +36,22 @@ env:
 
 jobs:
   plan:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: >
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     environment: plan
     strategy:
       fail-fast: false
       matrix:
-        stack: [foundation]
+        stack: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.stack) || '["foundation"]') }}
     env:
       ARM_CLIENT_ID: ${{ vars.AZURE_PLAN_CLIENT_ID }}
+    outputs:
+      plan_line: ${{ steps.plan.outputs.plan_line }}
     defaults:
       run:
+        shell: bash # -eo pipefail: a failed plan can't hide behind tee
         working-directory: platform/${{ matrix.stack }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,18 +66,24 @@ jobs:
           -backend-config=storage_account_name=${{ vars.TFSTATE_STORAGE_ACCOUNT }}
           -backend-config=container_name=${{ vars.TFSTATE_CONTAINER }}
       - name: plan (read-only identity)
+        id: plan
         run: |
-          terraform plan -input=false -lock=false -no-color -out=tfplan | tee plan.txt
-          { echo "### ${{ matrix.stack }} plan"; echo '```'; tail -n 60 plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          terraform plan -input=false -lock=false -no-color | tee plan.txt
+          line=$(grep -E "^(Plan:|No changes\.)" plan.txt | head -n 1)
+          echo "plan_line=${line}" >> "$GITHUB_OUTPUT"
+          { echo "### ${{ matrix.stack }} plan: ${line}"; echo '```'; tail -n 80 plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   apply:
+    needs: plan
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: platform # owner approval before this job starts
+    environment: platform # owner approval: review the plan job's summary above, then approve
     env:
       ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      REVIEWED_PLAN: ${{ needs.plan.outputs.plan_line }}
     defaults:
       run:
+        shell: bash
         working-directory: platform/${{ inputs.stack }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -83,9 +97,15 @@ jobs:
           -backend-config=resource_group_name=${{ vars.TFSTATE_RESOURCE_GROUP }}
           -backend-config=storage_account_name=${{ vars.TFSTATE_STORAGE_ACCOUNT }}
           -backend-config=container_name=${{ vars.TFSTATE_CONTAINER }}
-      - name: plan
-        run: terraform plan -input=false -lock-timeout=5m -no-color -out=tfplan | tee plan.txt
+      - name: plan again and compare with the reviewed plan
+        run: |
+          terraform plan -input=false -lock-timeout=5m -no-color -out=tfplan | tee plan.txt
+          line=$(grep -E "^(Plan:|No changes\.)" plan.txt | head -n 1)
+          if [ "$line" != "$REVIEWED_PLAN" ]; then
+            echo "::error::Plan changed since review (reviewed: '$REVIEWED_PLAN', now: '$line'). Re-run the workflow."
+            exit 1
+          fi
       - name: apply exactly that plan
         run: |
           terraform apply -input=false -lock-timeout=5m -no-color tfplan
-          { echo "### ${{ inputs.stack }} applied"; echo '```'; grep -E "^Plan:|Apply complete" plan.txt || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### ${{ inputs.stack }} applied: ${REVIEWED_PLAN}"; } >> "$GITHUB_STEP_SUMMARY"
