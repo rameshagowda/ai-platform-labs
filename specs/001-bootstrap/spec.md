@@ -55,7 +55,7 @@ As the platform owner, I can decide whether the GitHub identity gets Owner on th
 - **FR-003**: Create a private container `tfstate`.
 - **FR-004**: Grant Storage Blob Data Contributor on the account to the operator and the GitHub identity.
 - **FR-005**: Create an Entra app + service principal with federated credentials for
-  `repo:<owner>/<repo>:environment:<env>` for each configured environment; no other credential types.
+  `repo:<owner>@<owner_id>/<repo>@<repo_id>:environment:<env>` (GitHub immutable subject, default for repos created after 2026-07-15) for each configured environment; no other credential types.
 - **FR-006**: Optionally grant Owner on the subscription to the GitHub identity (default on, flag `grant_github_owner`).
 - **FR-007**: Output only non-secret values needed as GitHub repo variables.
 - **FR-008**: Reject invalid inputs (subscription id not a GUID, bad storage name, missing `project` tag, empty
