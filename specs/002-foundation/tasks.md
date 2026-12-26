@@ -19,7 +19,7 @@ Format: `[ID] [P?] [Story] Description`. `[P]` = can run in parallel.
 - [x] T009 [P] [US3] `modules/policy-baseline` + tests (Audit default, Deny switch, mode validation)
 - [x] T010 [P] [US4] `modules/budget` + tests (3 actual-spend alerts, month-start validation, contact required)
 - [x] T011 [US2] `platform/foundation` root: RG, modules, state-account blob diagnostics + tests
-- [ ] T012 Owner: PR plan appears in checks; merge; run `platform` workflow (stack foundation), approve
+- [ ] T012 Owner: first foundation plan locally (creates the empty state blob the Reader identity needs); then run `platform` workflow (stack foundation), read the plan job summary, approve
 - [ ] T013 Owner: verify App Insights, policy compliance view (within ~1 h), budget in Cost Management
 
 ## Phase 4: Polish
