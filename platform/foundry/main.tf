@@ -34,8 +34,9 @@ module "foundry" {
   deployments                    = var.deployments
   app_insights_id                = local.foundation.app_insights_id
   app_insights_connection_string = local.foundation.app_insights_connection_string
-  project_role_assignments = {
-    owner = { principal_id = var.owner_principal_id, role = "Foundry User" }
-  }
+  project_role_assignments = merge(
+    { owner = { principal_id = var.owner_principal_id, role = "Foundry User" } },
+    var.smoke_principal_id == "" ? {} : { smoke = { principal_id = var.smoke_principal_id, role = "Foundry User" } },
+  )
   tags = local.tags
 }

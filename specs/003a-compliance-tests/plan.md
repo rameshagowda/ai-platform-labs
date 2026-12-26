@@ -7,7 +7,7 @@ Add `policy/` with Rego rules over Terraform plan JSON and their tests, run them
 step and in `scripts/check.sh`; add `tests/smoke/<stack>.sh` run at the end of each apply.
 
 ## Technical Context
-- Rego engine, decided by a short spike on the real `foundry` plan JSON:
+- **Decided 2026-12-26: Conftest 0.71.1** (OPA 1.21, Rego v1), pinned + sha256-verified download; `conftest verify` runs the rule tests. Spike notes:
   - **Conftest** (OPA): built for plan JSON (`input.resource_changes`), `opa test` for rule tests; one more pinned binary.
   - **Trivy custom checks**: no new tool, but documented inputs are Trivy's `cloud` schema / `terraform-raw`; plan-JSON support for azapi resources unverified.
   - Preference: Conftest unless the spike shows Trivy handles plan JSON generically.

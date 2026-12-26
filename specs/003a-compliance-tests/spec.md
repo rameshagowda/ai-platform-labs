@@ -46,6 +46,8 @@ rule can't silently pass everything.
 - **FR-003**: Each rule has unit tests (allowed and denied example plans) run by `scripts/check.sh` locally and in CI.
 - **FR-004**: Per-stack smoke test script after apply (read-only calls + Entra data-plane calls), results in the run summary, non-zero exit on failure.
 - **FR-005**: Exceptions file with reason and date per entry; empty today.
+- **FR-006**: An always-running `platform-ok` job on every PR: green when all platform plans (incl. rules) pass or no platform path changed; red otherwise. Lets `main` require it without stalling docs-only PRs.
+- **FR-007**: Owner-created ruleset on `main` (`.github/rulesets/main.json`): PR required, no force push or deletion, required checks `terraform` and `platform-ok`; no required approvals (sole maintainer). Before this, `main` had no protection, so red checks were advisory only (PR #3 merged red).
 
 ## Success Criteria *(mandatory)*
 - **SC-001**: Current `foundation` and `foundry` plans pass all rules; a deliberately broken branch fails with a clear message.

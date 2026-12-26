@@ -1,12 +1,13 @@
 # Platform stacks.
-# - Pull request (same repo only): plan with the Reader identity, state read-only (-lock=false), no approval.
+# - Pull request (same repo only): plan with the Reader identity, state read-only (-lock=false), no approval,
+#   then the compliance rules (policy/terraform) on the plan JSON. platform-ok is the required check.
 # - Manual run on main: job "plan" shows the plan in the run summary first; job "apply" then waits for the
 #   owner's approval (environment "platform"), re-plans with the deploy identity and applies only if the
-#   change summary matches the reviewed plan. No plan file is uploaded (it can hold sensitive values; public repo).
+#   change summary matches the reviewed plan, then runs tests/smoke/<stack>.sh. No plan file is uploaded
+#   (it can hold sensitive values; public repo).
 name: platform
 on:
-  pull_request:
-    paths: ["platform/**", "modules/**", ".github/workflows/platform.yml"]
+  pull_request: # every PR, so the required check platform-ok always reports
   workflow_dispatch:
     inputs:
       stack:
@@ -32,14 +33,39 @@ env:
   TF_VAR_state_resource_group_name: ${{ vars.TFSTATE_RESOURCE_GROUP }}
   TF_VAR_state_storage_account_name: ${{ vars.TFSTATE_STORAGE_ACCOUNT }}
   TF_VAR_owner_principal_id: ${{ vars.OWNER_PRINCIPAL_ID }}
+  TF_VAR_smoke_principal_id: ${{ vars.DEPLOY_PRINCIPAL_ID }}
+  CONFTEST_VERSION: "0.71.1"
+  CONFTEST_SHA256: "c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985" # conftest_0.71.1_Linux_x86_64.tar.gz
   # Personal data: a secret (masked in public logs), never a variable.
   TF_VAR_budget_contact_emails: '["${{ secrets.BUDGET_EMAIL }}"]'
 
 jobs:
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      platform: ${{ steps.diff.outputs.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: diff
+        shell: bash
+        run: |
+          if git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" \
+              | grep -qE '^(platform|modules|policy)/|^\.github/workflows/platform\.yml$'; then
+            echo "platform=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "platform=false" >> "$GITHUB_OUTPUT"
+          fi
+
   plan:
+    needs: changes
     if: >
-      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+      always() && (
+      (github.event_name == 'pull_request' && needs.changes.outputs.platform == 'true' &&
+       github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     environment: plan
     strategy:
@@ -76,10 +102,27 @@ jobs:
       - name: plan (read-only identity)
         id: plan
         run: |
-          terraform plan -input=false -lock=false -no-color | tee plan.txt
+          terraform plan -input=false -lock=false -no-color -out=tfplan | tee plan.txt
           line=$(grep -E "^(Plan:|No changes\.)" plan.txt | head -n 1)
           echo "plan_line=${line}" >> "$GITHUB_OUTPUT"
           { echo "### ${{ matrix.stack }} plan: ${line}"; echo '```'; tail -n 80 plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: install conftest (pinned, checksum verified)
+        run: |
+          curl -sSLo /tmp/conftest.tgz "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz"
+          echo "${CONFTEST_SHA256}  /tmp/conftest.tgz" | sha256sum -c -
+          tar -xzf /tmp/conftest.tgz -C /tmp conftest
+      - name: compliance rules on the plan (policy/terraform)
+        run: |
+          # Plan JSON can hold sensitive values: it stays on the runner and is never printed or uploaded.
+          terraform show -json tfplan > plan.json
+          if /tmp/conftest test --no-color --policy ../../policy/terraform --data ../../policy/exceptions.yaml plan.json > rules.txt 2>&1; then
+            { echo "### ${{ matrix.stack }} compliance rules: pass"; echo '```'; tail -n 1 rules.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat rules.txt
+            { echo "### ${{ matrix.stack }} compliance rules: FAIL"; echo '```'; grep -E "^FAIL|tests," rules.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          rm -f plan.json
 
   apply:
     needs: plan
@@ -117,3 +160,23 @@ jobs:
         run: |
           terraform apply -input=false -lock-timeout=5m -no-color tfplan
           { echo "### ${{ inputs.stack }} applied: ${REVIEWED_PLAN}"; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: smoke tests (tests/smoke)
+        run: ../../tests/smoke/${{ inputs.stack }}.sh
+
+  platform-ok:
+    # The single required check for main: green when every platform plan (and its rules) passed,
+    # or when the PR doesn't touch platform code. Red if a plan failed or was skipped (e.g. a fork PR).
+    needs: [changes, plan]
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - shell: bash
+        run: |
+          if [ "${{ needs.changes.outputs.platform }}" != "true" ]; then echo "no platform changes"; exit 0; fi
+          if [ "${{ needs.plan.result }}" = "success" ]; then echo "platform plans and rules passed"; exit 0; fi
+          echo "::error::platform plan result: ${{ needs.plan.result }}"; exit 1
