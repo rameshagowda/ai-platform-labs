@@ -12,6 +12,8 @@ for d in $ROOTS; do
   terraform -chdir="$d" validate -no-color
   if ls "$d"/tests/*.tftest.hcl >/dev/null 2>&1; then terraform -chdir="$d" test -no-color; fi
 done
-echo "== tflint";   tflint --init >/dev/null && tflint --recursive --config "$PWD/.tflint.hcl"
+echo "== tflint"
+tflint --init --config "$PWD/.tflint.hcl" >/dev/null # separate line: under set -e a failing left side of && would be skipped silently
+tflint --recursive --config "$PWD/.tflint.hcl"
 echo "== trivy";    trivy config --config trivy.yaml --ignorefile .trivyignore --skip-version-check --quiet .
 echo "All checks passed."

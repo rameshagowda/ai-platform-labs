@@ -35,6 +35,10 @@ resource "azurerm_storage_container" "state" {
   name                  = var.container_name
   storage_account_id    = azurerm_storage_account.this.id
   container_access_type = "private"
+
+  lifecycle {
+    prevent_destroy = true # deleting the container deletes every stack's state
+  }
 }
 
 resource "azurerm_role_assignment" "data_contributor" {
