@@ -1,0 +1,6 @@
+# Trivy IaC misconfiguration scan: `trivy config --config trivy.yaml .`
+severity: [CRITICAL, HIGH, MEDIUM]
+exit-code: 1
+misconfiguration:
+  scanners: [terraform]
+# Accepted risks live in .trivyignore with a reason and a date.
